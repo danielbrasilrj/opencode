@@ -1,0 +1,271 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+
+  // ─── Default Model: Sonnet 4.6 (1x premium, best quality-to-cost) ───
+  "model": "copilot/claude-sonnet-4-6",
+  "small_model": "copilot/gpt-5-mini",
+
+  // ─── Agents (model routing per task type) ───
+  "agent": {
+    "build": {
+      "mode": "primary",
+      "description": "Default coding agent — Sonnet 4.6 for quality TDD, features, bug fixes (1x premium)",
+      "model": "copilot/claude-sonnet-4-6",
+      "tools": {
+        "write": true,
+        "edit": true,
+        "bash": true,
+        "read": true,
+        "grep": true,
+        "glob": true,
+        "skill": true,
+        "todowrite": true,
+        "todoread": true,
+        "webfetch": true,
+        "patch": true,
+        "question": true
+      },
+      "permission": {
+        "bash": {
+          "*": "ask",
+          "npm test *": "allow",
+          "npm run *": "allow",
+          "npx jest *": "allow",
+          "npx tsc *": "allow",
+          "git status *": "allow",
+          "git diff *": "allow",
+          "git log *": "allow",
+          "git add *": "allow",
+          "docker compose *": "allow",
+          "npx eslint *": "allow",
+          "npx prettier *": "allow",
+          "npx typeorm-ts-node-commonjs *": "allow",
+          "git commit *": "ask",
+          "git push *": "ask",
+          "rm *": "ask"
+        }
+      }
+    },
+
+    "plan": {
+      "mode": "primary",
+      "description": "Planning & architecture — uses Sonnet 4.6 for complex reasoning (1x premium)",
+      "model": "copilot/claude-sonnet-4-6",
+      "tools": {
+        "write": false,
+        "edit": false,
+        "bash": false,
+        "read": true,
+        "grep": true,
+        "glob": true,
+        "skill": true,
+        "webfetch": true,
+        "question": true,
+        "todowrite": true,
+        "todoread": true
+      }
+    },
+
+    "codex": {
+      "mode": "primary",
+      "description": "Heavy code generation & big refactors — uses GPT-5.3-Codex (1x premium)",
+      "model": "copilot/gpt-5.3-codex",
+      "tools": {
+        "write": true,
+        "edit": true,
+        "bash": true,
+        "read": true,
+        "grep": true,
+        "glob": true,
+        "skill": true,
+        "patch": true,
+        "todowrite": true,
+        "todoread": true,
+        "question": true
+      },
+      "permission": {
+        "bash": {
+          "*": "ask",
+          "npm test *": "allow",
+          "npm run *": "allow",
+          "npx jest *": "allow",
+          "git diff *": "allow"
+        }
+      }
+    },
+
+    "review": {
+      "mode": "primary",
+      "description": "Code review agent — uses Sonnet 4.6 for quality analysis (1x premium)",
+      "model": "copilot/claude-sonnet-4-6",
+      "prompt": "{file:.opencode/agents/review.md}",
+      "tools": {
+        "write": false,
+        "edit": false,
+        "bash": false,
+        "read": true,
+        "grep": true,
+        "glob": true,
+        "skill": true,
+        "question": true
+      }
+    },
+
+    "architect": {
+      "mode": "primary",
+      "description": "Deep multi-step reasoning, complex architecture — Opus 4.6 (3x premium). Use sparingly.",
+      "model": "copilot/claude-opus-4-6",
+      "tools": {
+        "write": true,
+        "edit": true,
+        "bash": true,
+        "read": true,
+        "grep": true,
+        "glob": true,
+        "skill": true,
+        "patch": true,
+        "todowrite": true,
+        "todoread": true,
+        "webfetch": true,
+        "question": true
+      },
+      "permission": {
+        "bash": {
+          "*": "ask",
+          "npm test *": "allow",
+          "npm run *": "allow",
+          "npx jest *": "allow",
+          "npx tsc *": "allow",
+          "git status *": "allow",
+          "git diff *": "allow",
+          "git log *": "allow"
+        }
+      }
+    },
+
+    "explore": {
+      "mode": "subagent",
+      "description": "Read-only codebase exploration — uses free Haiku (0.25x premium)",
+      "model": "copilot/claude-haiku-4-5",
+      "tools": {
+        "write": false,
+        "edit": false,
+        "bash": false,
+        "read": true,
+        "grep": true,
+        "glob": true,
+        "list": true
+      }
+    },
+
+    "quick": {
+      "mode": "primary",
+      "description": "Quick tasks, bash, simple edits — uses free GPT-4.1 (0x premium)",
+      "model": "copilot/gpt-4.1",
+      "tools": {
+        "write": true,
+        "edit": true,
+        "bash": true,
+        "read": true,
+        "grep": true,
+        "glob": true,
+        "list": true
+      },
+      "permission": {
+        "bash": {
+          "*": "allow"
+        }
+      }
+    }
+  },
+
+  // ─── Custom Commands ───
+  "command": {
+    "tdd": {
+      "template": "Load the TDD skill and apply red-green-refactor to: $input",
+      "description": "Start TDD workflow for a feature or bugfix",
+      "agent": "build"
+    },
+    "review": {
+      "template": "Run 8-pillar code review on the changes: $input",
+      "description": "Code review using the 8-pillar checklist",
+      "agent": "review"
+    },
+    "refactor": {
+      "template": "Refactor the following code/module using GPT-5.3-Codex: $input",
+      "description": "Heavy refactoring with Codex model",
+      "agent": "codex"
+    },
+    "plan": {
+      "template": "Analyze and create an implementation plan for: $input",
+      "description": "Architecture planning with Sonnet 4.6",
+      "agent": "plan"
+    },
+    "test": {
+      "template": "Run the full test suite and report results",
+      "description": "Run all tests",
+      "agent": "quick"
+    },
+    "coverage": {
+      "template": "Run test coverage for $input and check against thresholds (mobile: 80/79/80/80, API: 70/65/65/70)",
+      "description": "Run coverage check",
+      "agent": "quick"
+    }
+  },
+
+  // ─── Formatter ───
+  "formatter": {
+    "prettier": {
+      "disabled": false
+    }
+  },
+
+  // ─── Compaction ───
+  "compaction": {
+    "auto": true,
+    "prune": true,
+    "reserved": 10000
+  },
+
+  // ─── File Watcher ───
+  "watcher": {
+    "ignore": [
+      "node_modules/**",
+      "dist/**",
+      ".git/**",
+      "coverage/**",
+      "build/**",
+      ".next/**",
+      ".expo/**"
+    ]
+  },
+
+  // ─── MCP Servers ───
+  "mcp": {
+    "playwright": {
+      "type": "local",
+      "command": ["npx", "@anthropic-ai/mcp-playwright"],
+      "enabled": true,
+      "timeout": 10000
+    }
+  },
+
+  // ─── Project Instructions ───
+  "instructions": [
+    "AGENTS.md",
+    ".opencode/memory/MEMORY.md",
+    ".opencode/skills/tdd.md",
+    ".opencode/skills/domain-intelligence.md"
+  ],
+
+  // ─── Memory Plugin (agent-managed persistent memory) ───
+  "plugin": ["opencode-agent-memory"],
+
+  // ─── Default Permissions ───
+  "permission": {
+    "edit": "allow",
+    "bash": "ask",
+    "write": "allow",
+    "webfetch": "allow"
+  }
+}
